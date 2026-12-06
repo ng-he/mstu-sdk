@@ -166,7 +166,11 @@ typedef struct FloatSchema {
 } FloatSchema;
 
 typedef struct StringSchema {
-
+  /**
+   * Whether the value is a credential, and so must not be written where
+   * the rest of a saved pipeline goes.
+   */
+  bool secret;
 } StringSchema;
 
 typedef struct RecordSchema {
@@ -363,7 +367,8 @@ struct Str str_from_cstr(const char *ptr);
 /// that say nothing beyond their kind still name a union member, or
 /// -Wmissing-field-initializers counts the silence as a mistake.
 static const struct Type MSTU_TYPE_BOOL = { TypeBool, { .bool_ = {} } };
-static const struct Type MSTU_TYPE_STRING = { TypeString, { .string_ = {} } };
+static const struct Type MSTU_TYPE_STRING = { TypeString, { .string_ = { false } } };
+static const struct Type MSTU_TYPE_SECRET = { TypeString, { .string_ = { true } } };
 static const struct Type MSTU_TYPE_BYTES = { TypeBytes, { .bytes_ = {} } };
 
 static const struct Type MSTU_TYPE_I8 = { TypeInt, { .int_ = { true, 8 } } };

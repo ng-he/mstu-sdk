@@ -32,7 +32,11 @@ pub struct FloatSchema {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct StringSchema {}
+pub struct StringSchema {
+    /// Whether the value is a credential, and so must not be written where
+    /// the rest of a saved pipeline goes.
+    pub secret: bool,
+}
 
 #[repr(C)]
 pub struct EnumVariant {
@@ -207,7 +211,18 @@ pub static TYPE_F64: Type = Type {
 pub static TYPE_STRING: Type = Type {
     kind: TypeKind::TypeString,
     schema: TypeSchema {
-        string_: StringSchema {},
+        string_: StringSchema { secret: false },
+    },
+};
+
+/// A string holding a credential.
+///
+/// Saving keeps it out of the document that travels, so an exported pipeline
+/// carries no password and a node restored from one asks for it again.
+pub static TYPE_SECRET: Type = Type {
+    kind: TypeKind::TypeString,
+    schema: TypeSchema {
+        string_: StringSchema { secret: true },
     },
 };
 
